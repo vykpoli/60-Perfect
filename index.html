@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>60 segundos perfectos</title>
+  <style>
+    :root {
+      --bg1: #07111f;
+      --bg2: #102d4a;
+      --card: rgba(255, 255, 255, 0.1);
+      --card2: rgba(255, 255, 255, 0.16);
+      --text: #ffffff;
+      --muted: #b9c7d8;
+      --accent: #4dd4ff;
+      --accent2: #ffcc4d;
+      --danger: #ff5b6e;
+      --success: #54e38e;
+      --shadow: rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top, rgba(77, 212, 255, 0.25), transparent 32%),
+        linear-gradient(145deg, var(--bg1), var(--bg2));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .game-wrap {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 28px;
+      box-shadow: 0 25px 60px var(--shadow);
+      backdrop-filter: blur(14px);
+      padding: 28px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 8vw, 4rem);
+      line-height: 0.95;
+      letter-spacing: -2px;
+      text-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0 0 26px;
+      font-size: 1rem;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 14px 24px;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #07111f;
+      background: var(--accent);
+      box-shadow: 0 12px 24px rgba(77, 212, 255, 0.22);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 28px rgba(77, 212, 255, 0.32);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.secondary {
+      background: var(--accent2);
+      box-shadow: 0 12px 24px rgba(255, 204, 77, 0.2);
+    }
+
+    button.ghost {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: none;
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(255, 91, 110, 0.22);
+    }
+
+    input {
+      width: 100%;
+      max-width: 360px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 16px 18px;
+      outline: none;
+      font-size: 1.05rem;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.52);
+    }
+
+    .error {
+      color: var(--danger);
+      min-height: 20px;
+      margin: 12px 0 0;
+      font-weight: 700;
+    }
+
+    .countdown {
+      font-size: clamp(2.4rem, 12vw, 5.6rem);
+      font-weight: 900;
+      margin: 24px 0 12px;
+      color: var(--accent2);
+      text-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    .timer-box {
+      min-height: 122px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 22px auto;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 20px;
+    }
+
+    .timer {
+      font-family: "Courier New", monospace;
+      font-size: clamp(2.2rem, 11vw, 4.6rem);
+      font-weight: 900;
+      letter-spacing: -2px;
+    }
+
+    .timer.hidden-time {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .hidden-message {
+      display: none;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    .timer.hidden-time + .hidden-message {
+      display: block;
+    }
+
+    .hint {
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 10px auto 0;
+      max-width: 430px;
+    }
+
+    .result-card, .ranking-card {
+      background: var(--card2);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 22px;
+      padding: 20px;
+      margin-top: 18px;
+    }
+
+    .result-title {
+      font-size: 1.7rem;
+      margin: 0 0 8px;
+      font-weight: 900;
+    }
+
+    .win {
+      color: var(--success);
+    }
+
+    .lose {
+      color: var(--danger);
+    }
+
+    .final-time {
+      font-family: "Courier New", monospace;
+      font-size: 2.1rem;
+      font-weight: 900;
+      margin: 10px 0;
+    }
+
+    ol {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0;
+      text-align: left;
+    }
+
+    li {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .rank-pos {
+      font-weight: 900;
+      color: var(--accent2);
+    }
+
+    .rank-name {
+      overflow-wrap: anywhere;
+      font-weight: 800;
+    }
+
+    .rank-score {
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 420px) {
+      .game-wrap {
+        padding: 22px 16px;
+        border-radius: 22px;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      .btn-row {
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-wrap">
+    <section id="homeScreen" class="screen active">
+      <h1>60 segundos perfectos</h1>
+      <p class="subtitle">Para ganar tienes que parar el cronometro entre 01:00:000 y 01:00:999.</p>
+      <div class="btn-row">
+        <button id="playBtn">Jugar</button>
+        <button id="rankingBtn" class="secondary">Ver ranking</button>
+      </div>
+    </section>
+
+    <section id="nameScreen" class="screen">
+      <h1>60 segundos perfectos</h1>
+      <p class="subtitle">Introduce tu nombre para participar en el ranking.</p>
+      <input id="playerNameInput" type="text" maxlength="24" placeholder="Tu nombre" autocomplete="off" />
+      <p id="nameError" class="error"></p>
+      <div class="btn-row">
+        <button id="startGameBtn">Empezar</button>
+        <button id="backHomeFromNameBtn" class="ghost">Volver</button>
+      </div>
+    </section>
+
+    <section id="countdownScreen" class="screen">
+      <h1>60 segundos perfectos</h1>
+      <p class="subtitle">Preparado...</p>
+      <div id="countdownText" class="countdown">5</div>
+      <p class="hint">Cuando termine la cuenta atras, el cronometro empezara desde cero.</p>
+    </section>
+
+    <section id="gameScreen" class="screen">
+      <h1>60 segundos perfectos</h1>
+      <p id="playerLabel" class="subtitle"></p>
+      <div class="timer-box">
+        <div id="timerDisplay" class="timer">00:00:000</div>
+        <div class="hidden-message">Tiempo oculto... confia en tu instinto.</div>
+      </div>
+      <p class="hint">A partir del segundo 20 el tiempo desaparece. Pulsa parar cuando creas que ha llegado a 60 segundos.</p>
+      <div class="btn-row">
+        <button id="stopBtn" class="danger">Parar</button>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="screen">
+      <h1>60 segundos perfectos</h1>
+      <div class="result-card">
+        <p id="resultTitle" class="result-title"></p>
+        <p id="resultText"></p>
+        <div id="finalTime" class="final-time">00:00:000</div>
+        <p id="rankMessage" class="small-note"></p>
+      </div>
+      <div class="btn-row">
+        <button id="retryBtn">Reintentar</button>
+        <button id="resultRankingBtn" class="secondary">Ver ranking</button>
+        <button id="resultHomeBtn" class="ghost">Inicio</button>
+      </div>
+    </section>
+
+    <section id="rankingScreen" class="screen">
+      <h1>Ranking</h1>
+      <p class="subtitle">Solo aparecen jugadores que han conseguido los 60 segundos perfectos.</p>
+      <div class="ranking-card">
+        <ol id="rankingList"></ol>
+        <p id="emptyRanking" class="small-note">Todavia no hay ganadores. Se el primero en conseguirlo.</p>
+      </div>
+      <div class="btn-row">
+        <button id="rankingPlayBtn">Jugar</button>
+        <button id="rankingHomeBtn" class="ghost">Inicio</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "ranking_60_segundos_perfectos_v1";
+    const PERFECT_MIN = 60000;
+    const PERFECT_MAX = 60999;
+    const HIDE_TIME_AFTER = 20000;
+
+    let currentPlayer = "";
+    let startTimestamp = 0;
+    let timerInterval = null;
+    let countdownInterval = null;
+    let elapsedWhenStopped = 0;
+
+    const screens = {
+      home: document.getElementById("homeScreen"),
+      name: document.getElementById("nameScreen"),
+      countdown: document.getElementById("countdownScreen"),
+      game: document.getElementById("gameScreen"),
+      result: document.getElementById("resultScreen"),
+      ranking: document.getElementById("rankingScreen")
+    };
+
+    const playBtn = document.getElementById("playBtn");
+    const rankingBtn = document.getElementById("rankingBtn");
+    const playerNameInput = document.getElementById("playerNameInput");
+    const nameError = document.getElementById("nameError");
+    const startGameBtn = document.getElementById("startGameBtn");
+    const backHomeFromNameBtn = document.getElementById("backHomeFromNameBtn");
+    const countdownText = document.getElementById("countdownText");
+    const playerLabel = document.getElementById("playerLabel");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const stopBtn = document.getElementById("stopBtn");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultText = document.getElementById("resultText");
+    const finalTime = document.getElementById("finalTime");
+    const rankMessage = document.getElementById("rankMessage");
+    const retryBtn = document.getElementById("retryBtn");
+    const resultRankingBtn = document.getElementById("resultRankingBtn");
+    const resultHomeBtn = document.getElementById("resultHomeBtn");
+    const rankingList = document.getElementById("rankingList");
+    const emptyRanking = document.getElementById("emptyRanking");
+    const rankingPlayBtn = document.getElementById("rankingPlayBtn");
+    const rankingHomeBtn = document.getElementById("rankingHomeBtn");
+
+    function showScreen(name) {
+      Object.values(screens).forEach(screen => screen.classList.remove("active"));
+      screens[name].classList.add("active");
+    }
+
+    function getRanking() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [];
+      } catch (error) {
+        console.error("[DEBUG] Error leyendo ranking:", error);
+        return [];
+      }
+    }
+
+    function saveRanking(ranking) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(ranking));
+      } catch (error) {
+        console.error("[DEBUG] Error guardando ranking:", error);
+      }
+    }
+
+    function normalizeName(name) {
+      return name.trim().replace(/\s+/g, " ");
+    }
+
+    function addWinToRanking(name) {
+      const ranking = getRanking();
+      const existing = ranking.find(player => player.name.toLowerCase() === name.toLowerCase());
+
+      if (existing) {
+        existing.score += 1;
+        existing.lastWin = Date.now();
+      } else {
+        ranking.push({ name, score: 1, lastWin: Date.now() });
+      }
+
+      ranking.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.lastWin - b.lastWin;
+      });
+
+      saveRanking(ranking);
+      return ranking.findIndex(player => player.name.toLowerCase() === name.toLowerCase()) + 1;
+    }
+
+    function renderRanking() {
+      const ranking = getRanking();
+      rankingList.innerHTML = "";
+      emptyRanking.style.display = ranking.length ? "none" : "block";
+
+      ranking.forEach((player, index) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <span class="rank-pos">#${index + 1}</span>
+          <span class="rank-name"></span>
+          <span class="rank-score">${player.score} ${player.score === 1 ? "punto" : "puntos"}</span>
+        `;
+        li.querySelector(".rank-name").textContent = player.name;
+        rankingList.appendChild(li);
+      });
+    }
+
+    function formatTime(ms) {
+      const minutes = Math.floor(ms / 60000);
+      const seconds = Math.floor((ms % 60000) / 1000);
+      const milliseconds = Math.floor(ms % 1000);
+      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}:${String(milliseconds).padStart(3, "0")}`;
+    }
+
+    function clearGameLoops() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+    }
+
+    function askName() {
+      clearGameLoops();
+      nameError.textContent = "";
+      playerNameInput.value = currentPlayer || "";
+      showScreen("name");
+      setTimeout(() => playerNameInput.focus(), 80);
+    }
+
+    function startCountdown() {
+      clearGameLoops();
+      let count = 5;
+      countdownText.textContent = count;
+      showScreen("countdown");
+
+      countdownInterval = setInterval(() => {
+        count -= 1;
+        if (count <= 0) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+          startTimer();
+        } else {
+          countdownText.textContent = count;
+        }
+      }, 1000);
+    }
+
+    function startTimer() {
+      elapsedWhenStopped = 0;
+      startTimestamp = performance.now();
+      playerLabel.textContent = `Jugador: ${currentPlayer}`;
+      timerDisplay.textContent = "00:00:000";
+      timerDisplay.classList.remove("hidden-time");
+      showScreen("game");
+
+      timerInterval = setInterval(() => {
+        const elapsed = performance.now() - startTimestamp;
+        timerDisplay.textContent = formatTime(elapsed);
+
+        if (elapsed >= HIDE_TIME_AFTER) {
+          timerDisplay.classList.add("hidden-time");
+        }
+      }, 17);
+    }
+
+    function stopTimer() {
+      if (!timerInterval) return;
+
+      elapsedWhenStopped = Math.floor(performance.now() - startTimestamp);
+      clearInterval(timerInterval);
+      timerInterval = null;
+
+      timerDisplay.classList.remove("hidden-time");
+      timerDisplay.textContent = formatTime(elapsedWhenStopped);
+      showResult();
+    }
+
+    function showResult() {
+      const isWinner = elapsedWhenStopped >= PERFECT_MIN && elapsedWhenStopped <= PERFECT_MAX;
+      finalTime.textContent = formatTime(elapsedWhenStopped);
+      resultTitle.classList.remove("win", "lose");
+      rankMessage.textContent = "";
+
+      if (isWinner) {
+        const position = addWinToRanking(currentPlayer);
+        resultTitle.textContent = "Perfecto!";
+        resultTitle.classList.add("win");
+        resultText.textContent = `Felicidades, ${currentPlayer}. Has parado el cronometro dentro del segundo perfecto.`;
+        rankMessage.textContent = `Ahora estas en el puesto #${position} del ranking.`;
+      } else {
+        const difference = elapsedWhenStopped < PERFECT_MIN
+          ? PERFECT_MIN - elapsedWhenStopped
+          : elapsedWhenStopped - PERFECT_MAX;
+
+        resultTitle.textContent = "Casi...";
+        resultTitle.classList.add("lose");
+        resultText.textContent = `Has parado fuera del rango ganador. Te has quedado a ${formatTime(difference)} del margen perfecto.`;
+      }
+
+      showScreen("result");
+    }
+
+    function submitNameAndStart() {
+      const name = normalizeName(playerNameInput.value);
+
+      if (name.length < 2) {
+        nameError.textContent = "El nombre debe tener al menos 2 caracteres.";
+        return;
+      }
+
+      currentPlayer = name;
+      nameError.textContent = "";
+      startCountdown();
+    }
+
+    playBtn.addEventListener("click", askName);
+    rankingBtn.addEventListener("click", () => {
+      renderRanking();
+      showScreen("ranking");
+    });
+
+    startGameBtn.addEventListener("click", submitNameAndStart);
+    playerNameInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") submitNameAndStart();
+    });
+
+    backHomeFromNameBtn.addEventListener("click", () => showScreen("home"));
+    stopBtn.addEventListener("click", stopTimer);
+
+    retryBtn.addEventListener("click", () => {
+      if (currentPlayer) {
+        startCountdown();
+      } else {
+        askName();
+      }
+    });
+
+    resultRankingBtn.addEventListener("click", () => {
+      renderRanking();
+      showScreen("ranking");
+    });
+
+    resultHomeBtn.addEventListener("click", () => showScreen("home"));
+
+    rankingPlayBtn.addEventListener("click", askName);
+    rankingHomeBtn.addEventListener("click", () => showScreen("home"));
+
+    console.log("[DEBUG] Juego 60 segundos perfectos cargado correctamente.");
+  </script>
+</body>
+</html>
